@@ -1,0 +1,36 @@
+name: CI Pipeline - Layanan Surat Akademik
+
+on:
+  push:
+    branches: [ "main", "feat/**" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pytest & Flask
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest flask
+
+      - name: Run unit tests
+        run: pytest -v
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform init & validate
+        working-directory: terraform-infra
+        run: |
+          terraform init -backend=false
+          terraform validate
